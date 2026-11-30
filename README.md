@@ -2,7 +2,7 @@
 
 **Status:** community planet candidate (not confirmed). Prepared for submission as a CTOI to ExoFOP-TESS.
 **Authors:** Jhon Marlon Basayo Del Castillo (independent researcher, Trascendent, Vila-real, Spain) · analysis assisted by an AI agent (Angie / OpenClaw)
-**Date:** 2026-11-30
+**Date:** 2026-11-30 (updated 2026-11-30 with Gaia DR3 stellar parameters, refined host localisation and TESS coverage outlook)
 
 ## Summary
 We searched the public TESS Sector 106 SPOC 2-min light curves (12,988 stars) for non-periodic, single-transit-like events and then followed up the candidates across all available sectors. That search turned up a periodic, flat-bottomed transit signal on the co-moving pair TIC 65344135 / TIC 65344134 (Gaia DR3 5070615819605297024 / 5070615819605296896; separation 5.86″, ~2,140 au projected at ~365 pc).
@@ -26,17 +26,34 @@ When this note was written (2026-11-30), we found no SPOC TCE for this target in
 | T14 | 5.96 h |
 | b | 0.68 ± 0.13 |
 | a/R* | 39.6 ± 6.3 |
-| ρ* (from transit) | 0.61 ± 0.29 ρ☉, consistent with a G dwarf (TIC: R* = 0.99 R☉, Teff = 5539 K) |
-| Rp | 8.5 ± 0.6 R⊕ if the host is TIC 65344135 (8.1 R⊕ if it is TIC 65344134) |
+| ρ* (from transit) | 0.61 ± 0.29 ρ☉; Gaia FLAME gives ≈1.0 ρ☉ for TIC 65344135 (1.3σ; compatible, mild eccentricity allowed) |
+| Rp | 8.3 ± 0.4 R⊕ for host TIC 65344135 with Gaia FLAME R* = 0.967 R☉ (≈7.5 R⊕ if TIC 65344134, R* = 0.874 R☉) |
 | a, Teq, S | 0.213 au, ~575 K (A = 0), ~18 S⊕ |
 
 ## Vetting
 - **Secondary eclipse:** none at phase 0.5 (−214 ± 236 ppm).
 - **Odd/even depths:** consistent in the SPOC data (7148, 7800 and 7089 ppm in the TIC 65344134 aperture).
 - **Instrumental systematics:** a median stack of 300–400 quiet stars on the same camera/CCD shows nothing at the S106 epoch (+0.03σ, against −2.4 to −4.8σ for the candidate).
-- **Pixel-level localisation:** we built in-minus-out difference images from four SPOC TPF transits, with noise calibrated on 300 injected null epochs per TPF. The signal is detected at Δχ² ≈ 107 against the null model. A free-position source fit places it 2.0″ ± 1.6″ from TIC 65344135 (1.2σ) and 3.8″ from TIC 65344134 (2.3σ). This confines the source to the pair but does not identify the host conclusively.
+- **Pixel-level localisation:** we built in-minus-out difference images from four SPOC TPF transits, with noise calibrated on 300 injected null epochs per TPF. The signal is detected at Δχ² ≈ 100 against the null model. With the refined ephemeris, a free-position source fit (in sky coordinates, joint across sectors) places it 1.1–1.4″ from TIC 65344135 (0.7–0.8σ) and 4.7–5.1″ from TIC 65344134 (2.9–3.1σ). The result is stable for in-transit windows from 5.0 to 6.5 h. Fixed-position PRF fits prefer TIC 65344135 by Δχ² = 6.0–7.1. **TIC 65344135 is the favoured host at about 3σ.** FFI cutouts (S3, S30) were too noisy to add weight.
 - **Contaminants:** the only other Gaia sources within 60″ (G = 19.7 and 21.5) would need depths above 100 %. The brightest stars further out are at ≥141″ and are excluded by the localisation.
 - **Catalogues:** Gaia DR3 classifies TIC 65344135 as SOLAR_LIKE (rotational) variable. Neither star appears in an eclipsing-binary catalogue, and both have RUWE of about 1.0.
+
+## Stellar context (Gaia DR3)
+| | TIC 65344135 (favoured host) | TIC 65344134 |
+|---|---|---|
+| Teff (GSP-Phot) | 5496 K | 5419 K |
+| R* (FLAME) | 0.967 R☉ | 0.874 R☉ |
+| M* (FLAME) | 0.89 M☉ | 0.90 M☉ |
+| L* (FLAME) | 0.77 L☉ | 0.59 L☉ |
+| [Fe/H] (GSP-Spec/Phot) | +0.08 | −0.07 |
+| RV | 2.5 ± 1.3 km/s | 4.1 ± 1.5 km/s |
+| RUWE | 1.01 | 1.04 |
+The pair is gravitationally bound. Relative proper motion is 0.157 mas/yr, or 0.27 km/s tangential, against a ≈0.88 km/s Keplerian velocity at 2,140 au. Parallaxes and RVs agree. The FLAME ages disagree (11 vs 6 Gyr) and are not reliable here.
+
+## Additional checks
+- **No additional transiting planets:** a BLS search from 0.5 to 30 d over 382 d of SPOC data, with the 36.9-d transits masked, finds nothing above SDE 6.5. This roughly excludes another planet larger than ~4 R⊕ inside ~15 d.
+- **Quiet star:** no coherent rotation signal. The Lomb-Scargle peaks between 7 and 14 d are weak and change from sector to sector, and the ~14-d peaks coincide with the TESS orbit. This favours RV follow-up.
+- **TESS coverage:** observed in S3, S4, S30, S97, S106, S107 and S108. The tess-point pointings to S134 contain **no further TESS visits**, so new transits must come from the ground. Thanks to the ephemeris precision, the predicted mid-times will still be accurate to ~±5 min in 2028.
 
 ## Caveats and requested follow-up
 1. The host is ambiguous between the two components. Seeing-limited ground-based photometry during transit can resolve the 5.9″ pair.
