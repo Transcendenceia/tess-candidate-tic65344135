@@ -16,7 +16,7 @@ When this note was written (2026-11-30), we found no SPOC TCE for this target in
 | Tc | 2461315.49149 ± 0.00248 BJD_TDB |
 | Transits | S3 (QLP), S30 (QLP), S97 ×2, S106 and S108 (SPOC 2-min); the S107 epoch falls in the mid-sector gap |
 | O−C | rms 7 min, χ²_red = 0.76 (no TTVs detected) |
-| Next transits (UTC) | 2026-12-14 17:56 · 2027-01-20 15:00 · 2027-02-26 12:05 · 2027-04-04 09:10 (±4 min, ~6 h long) |
+| Next transits (UTC, geocentric) | 2026-12-14 17:52 · 2027-01-20 15:01 · 2027-02-26 12:09 · 2027-04-04 09:16 (±4 min, ~6 h long). Converted from BJD_TDB including the barycentric light-travel-time correction; an earlier version of this table omitted it and was off by up to 6 min. |
 
 ## Transit model (batman, quadratic LD, circular; SPOC 2-min, 4 transits)
 | quantity | value |
