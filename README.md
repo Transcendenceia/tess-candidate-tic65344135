@@ -1,8 +1,8 @@
 # TIC 65344135.01 — a 36.88-day transiting planet candidate on a 5.9″ co-moving stellar pair
 
-**Status:** community planet candidate (not confirmed). Prepared for submission as a CTOI to ExoFOP-TESS.
+**Status:** community planet candidate (not confirmed; not a TOI or CTOI as of 2026-12-08). Observing notes and vetting files posted on [ExoFOP-TESS](https://exofop.ipac.caltech.edu/tess/target.php?id=65344135) (tag `486111`, note `48283`; Gaia DR4 follow-up tag `486831`, note `48523`).
 **Authors:** Jhon Marlon Basayo Del Castillo (independent researcher, Trascendent, Vila-real, Spain) · analysis assisted by an AI agent (Angie / OpenClaw)
-**Date:** 2026-11-30 (updated 2026-11-30 with Gaia DR3 stellar parameters, refined host localisation and TESS coverage outlook)
+**Date:** 2026-11-30 (updated 2026-12-08 with Gaia DR4 epoch radial-velocity, photometry and astrometry vetting)
 
 ## Summary
 We searched the public TESS Sector 106 SPOC 2-min light curves (12,988 stars) for non-periodic, single-transit-like events and then followed up the candidates across all available sectors. That search turned up a periodic, flat-bottomed transit signal on the co-moving pair TIC 65344135 / TIC 65344134 (Gaia DR3 5070615819605297024 / 5070615819605296896; separation 5.86″, ~2,140 au projected at ~365 pc).
@@ -38,6 +38,28 @@ When this note was written (2026-11-30), we found no SPOC TCE for this target in
 - **Contaminants:** the only other Gaia sources within 60″ (G = 19.7 and 21.5) would need depths above 100 %. The brightest stars further out are at ≥141″ and are excluded by the localisation.
 - **Catalogues:** Gaia DR3 classifies TIC 65344135 as SOLAR_LIKE (rotational) variable. Neither star appears in an eclipsing-binary catalogue, and both have RUWE of about 1.0.
 
+## Gaia DR4 epoch vetting (2026-12-08)
+Public Gaia DR4 epoch radial velocities (`Spectroscopy/RvsEpochParametersSingle`, 5.30-yr baseline) and epoch photometry (`Photometry/EpochPhotometry`) exclude a stellar-mass eclipsing companion on the 36.88-d transit orbit around either star.
+
+- **Catalogue RV flag explained by field scaling and one outlier:** In `gaiadr4.all_source_rvs`, TIC 65344135 shows `rv_chisq_pvalue = 8.0e-10` and `rv_uwe_robust = 1.68` (47 robust transits). However, a control sample of 1,249 field stars within 4° (`G = 12.3–13.3`, template `Teff = 5000–6250 K`, ≥20 RVS transits; `code/gaia_dr4_rv_population.py`) shows that 24.4 % have `p ≤ 8e-10` and a median `rv_uwe_robust = 1.24`, indicating formal RVS error underestimation at this magnitude. Scaling epoch errors by `1.24×`, TIC 65344135's low p-value is driven by a single low-S/N outlier (`−48.2 ± 5.6 km/s`, `z = −7.4`, `S/N = 2.8`, Gaia time `t = 2219.30`).
+
+| quantity (Gaia DR4) | TIC 65344135 (5070615819605297024) | TIC 65344134 (5070615819605296896) |
+|---|---|---|
+| G mag | 12.82 | 13.07 |
+| Mean RV (km/s) | 3.67 ± 0.60 | 3.39 ± 0.73 |
+| RUWE / `ipd_frac_multi_peak` | 1.008 / 0 | 1.012 / 0 |
+| `rv_chisq_pvalue` / `rv_uwe_robust` | 8.0 × 10⁻¹⁰ / 1.68 | 0.97 / 0.80 |
+| RVS epochs (total / valid / clean) | 48 / 47 / 45 | 45 / 44 / 42 |
+| Median RV / MAD-σ (km/s) | 3.22 / 3.07 | 3.34 / 3.33 |
+| Mean formal error (raw / ×1.24, km/s) | 3.76 / 4.67 | 5.06 / 6.27 |
+| Phase-locked circular K (clean, km/s) | +0.52 ± 0.86 (χ² = 28.7 vs 29.3) | +0.25 ± 1.03 (χ² = 16.8 vs 17.0) |
+| 2σ upper limit K (km/s) | < 2.24 | < 2.31 |
+| 2σ m sin i limit (`m ≪ M*` / exact) | < 34.0–36.0 / 34.8–36.9 M_Jup (`M* = 0.89–0.97 M☉`) | < 35.2–36.5 / 36.1–37.4 M_Jup (`M* = 0.90–0.95 M☉`) |
+
+- **Excluded epochs & periodograms:** Two epochs are removed on TIC 65344135 (`t = 2219.30`, `−48.2 ± 5.6 km/s`, `S/N = 2.8`; and `t = 2446.96`, `+1.5 ± 4.9 km/s`, `outlier_status = 3`) and two on TIC 65344134 (`outlier_status ≠ 0`). Keeping all 47 valid epochs on TIC 65344135 still gives a null detection (`K = +1.10 ± 0.86 km/s`). Clean Lomb-Scargle periodograms (`1.05–2000 d`) show no significant signal (host peak `1.41 d`, FAP `0.088`, power `0.019` at `P = 36.878 d`; companion peak `5.25 d`, FAP `0.39`, power `0.013` at `P = 36.878 d`). Across 40 common epochs, `z`-score correlation between the two stars is `r = +0.21`.
+- **Epoch photometry:** TIC 65344135 has 93 G-band epochs (68 BP, 67 RP; 5.30 yr) with MAD-σ `1.55 ppt` (median formal error `0.54 ppt`); no epoch falls in transit (closest `+3.76 h` vs `T14/2 = 2.98 h`). TIC 65344134 has 89 G-band epochs (85 BP, 84 RP; MAD-σ `2.59 ppt`, closest `+3.76 h`); its deepest apparent G-band dips (`−34.4 ppt` at `t = 3603.70` with all 9 AF CCDs flagged, `−17.1 ppt` at `t = 2070.84`, and `−8.2 ppt` at `t = 2767.07`) are absent in simultaneous BP/RP (within ±2.6 ppt) and consistent with artefacts.
+- **Astrometry & non-single-star catalogues:** Neither star appears in Gaia DR4 `vari_eclipsing_binary`, `nss_two_body_orbit`, `nss_acceleration_astro`, `nss_non_linear_spectro`, `nss_multiplicity`, or `gaia_exoplanet_candidates`.
+
 ## Stellar context (Gaia DR3)
 | | TIC 65344135 (favoured host) | TIC 65344134 |
 |---|---|---|
@@ -57,7 +79,7 @@ The pair is gravitationally bound. Relative proper motion is 0.157 mas/yr, or 0.
 
 ## Caveats and requested follow-up
 1. The host is ambiguous between the two components. Seeing-limited ground-based photometry during transit can resolve the 5.9″ pair.
-2. A bound or hierarchical eclipsing binary cannot be excluded without RV or high-resolution imaging. The expected RV semi-amplitude is about 10–20 m/s for a sub-Saturn mass.
+2. Gaia DR4 epoch radial velocities exclude a stellar-mass eclipsing companion on the 36.88-d orbit around either star, but cannot exclude a brown dwarf or an unresolved blend within <1″. Precise radial velocities (expected semi-amplitude ~10–20 m/s for a sub-Saturn mass) or high-resolution imaging are required to confirm the planetary nature.
 3. The depths depend on the TIC crowding correction (CROWDSAP 0.45/0.56).
 
 ## Figures
@@ -65,16 +87,21 @@ The pair is gravitationally bound. Relative proper motion is 0.157 mas/yr, or 0.
 - `tfit_65344135.png`: batman fit to the SPOC 2-min data
 - `multi_65344134.png`: every sector's light curve with the detected events
 - `diffimg_65344135.png`: out-of-transit and difference images with the Gaia positions
+- `rv_gaia_dr4_65344135.png`: Gaia DR4 RVS epoch radial velocities folded on the TESS ephemeris and Lomb-Scargle periodograms for both stars
 
 ## Data
-All data are public TESS products from MAST: SPOC 2-min light curves and TPFs, and QLP and TESS-SPOC FFI light curves.
+All data are public TESS products from MAST (SPOC 2-min light curves and TPFs, QLP and TESS-SPOC FFI light curves) and public Gaia DR4 products from ESA (`RvsEpochParametersSingle`, `EpochPhotometry`, `all_source_rvs` and `gaia_source`).
 
-- `data/TIC65344135.01_vetting_summary.pdf`: vetting summary (the same document posted on ExoFOP)
+- `data/TIC65344135.01_vetting_summary.pdf`: initial TESS/Gaia DR3 vetting summary posted on ExoFOP (tag `486111`)
 - `data/TIC65344135.01_ephemeris_predictions.csv`: predicted transit times (BJD_TDB and geocentric UTC)
 - `data/TIC65344135.01_observing_note.txt`: observing note with visibility by observatory
+- `data/gaia_dr4_rv_epoch_5070615819605297024.csv`: Gaia DR4 RVS epoch radial velocities for TIC 65344135 (public ESA/Gaia DPAC data)
+- `data/gaia_dr4_rv_epoch_5070615819605296896.csv`: Gaia DR4 RVS epoch radial velocities for TIC 65344134 (public ESA/Gaia DPAC data)
+
+*Acknowledgements:* includes data collected by the TESS mission (funded by NASA's Science Mission Directorate) obtained from MAST at STScI, and data from the European Space Agency (ESA) mission *Gaia* (https://www.cosmos.esa.int/gaia), processed by the *Gaia* Data Processing and Analysis Consortium (DPAC).
 
 ## Code
-The Python scripts used for the search and vetting are in `code/`, as run: `hunt.py` (sector search), `multisector.py` (repeat events), `fold.py` (ephemeris, odd/even, secondary), `transit_fit.py` (batman fit), `tpf_diff.py` (difference-image localisation), `extras.py` (Gaia parameters, rotation, additional-planet search, visibility) and `exofop_package.py` (ExoFOP package). They expect MAST downloads in local directories passed as arguments.
+The Python scripts used for the search and vetting are in `code/`: `hunt.py` (sector search), `multisector.py` (repeat events), `fold.py` (ephemeris, odd/even, secondary), `transit_fit.py` (batman fit), `tpf_diff.py` (difference-image localisation), `extras.py` (Gaia DR3 parameters, rotation, additional-planet search, visibility), `exofop_package.py` (ExoFOP package), `gaia_dr4_rv_fold.py` (Gaia DR4 epoch RV phase fold, periodograms and 2σ mass limits) and `gaia_dr4_rv_population.py` (Gaia DR4 field-star RVS `rv_uwe_robust` calibration). They expect MAST/Gaia downloads in local directories passed as arguments (`gaia_dr4_rv_fold.py` runs directly on `data/`).
 
 ## License and citation
 Code in `code/` is MIT-licensed (`LICENSE`); everything else is CC BY 4.0 (`LICENSE-CC-BY-4.0`). Citation metadata is in `CITATION.cff`.
