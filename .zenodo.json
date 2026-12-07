@@ -1,0 +1,20 @@
+{
+  "title": "TIC 65344135.01: a 36.88-day transiting sub-Saturn candidate in public TESS data (analysis, ephemeris and follow-up package)",
+  "upload_type": "dataset",
+  "description": "<p>Discovery and vetting package for TIC 65344135.01, a periodic flat-bottomed transit signal (P = 36.878316 &plusmn; 0.000102 d, depth &asymp; 6 ppt on the host, duration &asymp; 6.0 h, six transits 2018&ndash;2026) in public TESS data, not listed as a TOI or CTOI at the time of release. Includes the README with methods and caveats, figures (phase fold, transit fit, multi-sector light curves, difference-image localisation between TIC 65344135 and its 5.9&Prime; companion TIC 65344134), the vetting summary PDF, predicted transit times and an observing note, and the Python analysis scripts as used.</p><p>Status: unvalidated planet candidate. A bound or blended eclipsing binary is not excluded.</p><p>AI-assistance disclosure: the analysis code, fits and documentation were produced with an AI agent (Angie / OpenClaw, running Claude); the author directed the work, reviewed the results and takes responsibility for the content.</p>",
+  "creators": [
+    {
+      "name": "Basayo Del Castillo, Jhon Marlon",
+      "affiliation": "Independent Researcher, Trascendent, Vila-real, Spain"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": ["exoplanets", "transit photometry", "TESS", "TIC 65344135", "planet candidate", "ephemeris", "citizen science"],
+  "notes": "Code in code/ is MIT-licensed; all other material is CC BY 4.0.",
+  "related_identifiers": [
+    {"identifier": "https://github.com/Transcendenceia/tess-candidate-tic65344135", "relation": "isSupplementTo", "scheme": "url"},
+    {"identifier": "https://exofop.ipac.caltech.edu/tess/target.php?id=65344135", "relation": "isSupplementedBy", "scheme": "url"},
+    {"identifier": "10.1117/1.JATIS.1.1.014003", "relation": "references", "scheme": "doi"}
+  ]
+}

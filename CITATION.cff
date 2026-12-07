@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this analysis, ephemeris or follow-up of TIC 65344135.01, please cite it."
+type: dataset
+title: "TIC 65344135.01: a 36.88-day transiting sub-Saturn candidate in public TESS data"
+version: "1.0.0"
+date-released: "2026-12-08"
+license:
+  - CC-BY-4.0
+  - MIT
+repository-code: "https://github.com/Transcendenceia/tess-candidate-tic65344135"
+url: "https://exofop.ipac.caltech.edu/tess/target.php?id=65344135"
+authors:
+  - family-names: "Basayo Del Castillo"
+    given-names: "Jhon Marlon"
+    affiliation: "Independent Researcher, Trascendent, Vila-real, Spain"
+keywords:
+  - exoplanets
+  - transit photometry
+  - TESS
+  - TIC 65344135
+  - planet candidate
+  - citizen science

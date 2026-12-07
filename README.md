@@ -67,4 +67,14 @@ The pair is gravitationally bound. Relative proper motion is 0.157 mas/yr, or 0.
 - `diffimg_65344135.png`: out-of-transit and difference images with the Gaia positions
 
 ## Data
-All data are public TESS products from MAST: SPOC 2-min light curves and TPFs, and QLP and TESS-SPOC FFI light curves. The analysis code is available on request.
+All data are public TESS products from MAST: SPOC 2-min light curves and TPFs, and QLP and TESS-SPOC FFI light curves.
+
+- `data/TIC65344135.01_vetting_summary.pdf`: vetting summary (the same document posted on ExoFOP)
+- `data/TIC65344135.01_ephemeris_predictions.csv`: predicted transit times (BJD_TDB and geocentric UTC)
+- `data/TIC65344135.01_observing_note.txt`: observing note with visibility by observatory
+
+## Code
+The Python scripts used for the search and vetting are in `code/`, as run: `hunt.py` (sector search), `multisector.py` (repeat events), `fold.py` (ephemeris, odd/even, secondary), `transit_fit.py` (batman fit), `tpf_diff.py` (difference-image localisation), `extras.py` (Gaia parameters, rotation, additional-planet search, visibility) and `exofop_package.py` (ExoFOP package). They expect MAST downloads in local directories passed as arguments.
+
+## License and citation
+Code in `code/` is MIT-licensed (`LICENSE`); everything else is CC BY 4.0 (`LICENSE-CC-BY-4.0`). Citation metadata is in `CITATION.cff`.

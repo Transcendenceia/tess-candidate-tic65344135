@@ -1,0 +1,58 @@
+TIC 65344135.01 - observing note
+Community planet candidate identified in public TESS data (not a TOI/CTOI; not yet published).
+Author: Jhon Marlon Basayo Del Castillo (independent, Vila-real, Spain). Analysis: https://github.com/Transcendenceia/tess-candidate-tic65344135
+
+Target: TIC 65344135 (Gaia DR3 5070615819605297024), RA 39.30722, Dec -26.31462 (J2000).
+Co-moving companion TIC 65344134 at 5.9 arcsec. Difference imaging favours TIC 65344135 as the host at ~3 sigma.
+
+Ephemeris (6 transits, TESS S3, S30, S97 x2, S106, S108):
+  P  = 36.878316 +/- 0.000102 d
+  Tc = 2461315.49149 +/- 0.00248 BJD_TDB
+  Depth ~6000 +/- 600 ppm (crowding-corrected for TIC 65344135); T14 = 5.96 h; b = 0.68 +/- 0.13; Rp ~8.3 R_earth.
+
+Predicted transits (UTC geocentric, barycentric light-travel time applied):
+  2026-12-14 17:52 UTC  (ingress 14:53, egress 20:51)  BJD_TDB 2461389.24812  +/-4 min
+  2027-01-20 15:01 UTC  (ingress 12:02, egress 18:00)  BJD_TDB 2461426.12644  +/-4 min
+  2027-02-26 12:09 UTC  (ingress 09:11, egress 15:08)  BJD_TDB 2461463.00475  +/-4 min
+  2027-04-04 09:16 UTC  (ingress 06:17, egress 12:15)  BJD_TDB 2461499.88307  +/-4 min
+  2027-05-11 06:21 UTC  (ingress 03:22, egress 09:20)  BJD_TDB 2461536.76139  +/-4 min
+  2027-06-17 03:23 UTC  (ingress 00:24, egress 06:22)  BJD_TDB 2461573.63970  +/-4 min
+
+No further TESS visits are scheduled through Sector 134, so new transits must come from the ground.
+Seeing-limited photometry that resolves the 5.9 arcsec pair would identify the host star.
+
+Observability of TIC 65344135.01 transits: fraction of the ~6 h window (ingress-egress)
+with target altitude > 25 deg and Sun below -12 deg. RA 39.30722, Dec -26.31462.
+
+Transit 2026-12-14 17:52 UTC (ingress 14:53, egress 20:51, +/-3.6 min)
+  SAAO Sutherland (ZA)     36%  18:44-20:51 UTC      max alt  84 deg  egress
+  Siding Spring (AU)       22%  14:53-16:10 UTC      max alt  41 deg  ingress
+  La Silla (CL)             0%  -                    max alt  26 deg  
+  Teide (ES)               19%  19:43-20:51 UTC      max alt  32 deg  egress
+  Calar Alto (ES)          10%  20:16-20:51 UTC      max alt  26 deg  egress
+  Vila-real (ES)            0%  -                    max alt  24 deg  
+  IAO Hanle (IN)           48%  14:53-17:42 UTC      max alt  31 deg  ingress
+  Mt Abu (IN)              69%  14:53-18:59 UTC      max alt  39 deg  ingress+mid
+
+Transit 2027-01-20 15:01 UTC (ingress 12:02, egress 18:00, +/-3.6 min)
+  SAAO Sutherland (ZA)      0%  -                    max alt  84 deg  
+  Siding Spring (AU)       29%  12:02-13:43 UTC      max alt  47 deg  ingress
+  La Silla (CL)             0%  -                    max alt  20 deg  
+  Teide (ES)                0%  -                    max alt  30 deg  
+  Calar Alto (ES)           0%  -                    max alt  26 deg  
+  Vila-real (ES)            0%  -                    max alt  23 deg  
+  IAO Hanle (IN)           38%  13:01-15:15 UTC      max alt  31 deg  mid
+  Mt Abu (IN)              50%  13:38-16:35 UTC      max alt  39 deg  mid
+
+Transit 2027-02-26 12:09 UTC (ingress 09:11, egress 15:08, +/-3.6 min)
+  SAAO Sutherland (ZA)      0%  -                    max alt  84 deg  
+  Siding Spring (AU)       28%  09:38-11:17 UTC      max alt  52 deg  
+  La Silla (CL)             0%  -                    max alt  15 deg  
+  Teide (ES)                0%  -                    max alt  27 deg  
+  Calar Alto (ES)           0%  -                    max alt  24 deg  
+  Vila-real (ES)            0%  -                    max alt  22 deg  
+  IAO Hanle (IN)            0%  -                    max alt  31 deg  
+  Mt Abu (IN)               3%  14:01-14:08 UTC      max alt  39 deg
+
+Note: the UTC times in the first version of the public README (17:56 UTC for 2026-12-14) omitted the
+barycentric correction; the values above are the corrected ones.
