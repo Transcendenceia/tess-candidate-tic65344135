@@ -2,12 +2,19 @@
 
 **Status:** community planet candidate (not confirmed; not a TOI or CTOI as of 2026-12-08). Observing notes and vetting files posted on [ExoFOP-TESS](https://exofop.ipac.caltech.edu/tess/target.php?id=65344135) (tag `486111`, note `48283`; Gaia DR4 follow-up tag `486831`, note `48523`).
 **Authors:** Jhon Marlon Basayo Del Castillo (independent researcher, Trascendent, Vila-real, Spain) · analysis assisted by an AI agent (Angie / OpenClaw)
-**Date:** 2026-11-30 (updated 2026-12-08 with Gaia DR4 epoch radial-velocity, photometry and astrometry vetting)
+**Date:** 2026-11-30 (updated 2026-12-08 with Gaia DR4 epoch radial-velocity, photometry and astrometry vetting; 2026-12-10 prior public detections credited)
 
 ## Summary
 We searched the public TESS Sector 106 SPOC 2-min light curves (12,988 stars) for non-periodic, single-transit-like events and then followed up the candidates across all available sectors. That search turned up a periodic, flat-bottomed transit signal on the co-moving pair TIC 65344135 / TIC 65344134 (Gaia DR3 5070615819605297024 / 5070615819605296896; separation 5.86″, ~2,140 au projected at ~365 pc).
 
-When this note was written (2026-11-30), we found no SPOC TCE for this target in any single-sector run from S97 to S108 or in the multi-sector runs S1–S92 and S1–S96. It is also absent from the TOI and CTOI lists and from the Gaia DR3 eclipsing-binary, Prša+2022 TESS EB and Planet Hunters TESS catalogues. A likely reason SPOC missed it is that both Sector 97 transits fall at the edges of data gaps and Sectors 106 and 108 contain one transit each.
+When this note was written (2026-11-30), we found no SPOC TCE for this target in any single-sector run from S97 to S108 or in the multi-sector runs S1–S92 and S1–S96. It is also absent from the TOI and CTOI lists and from the published Gaia DR3 eclipsing-binary, Prša+2022 TESS EB and Planet Hunters TESS catalogues (our initial check did not query live Zooniverse Talk threads or AAVSO forums; see below). A likely reason SPOC missed it is that both Sector 97 transits fall at the edges of data gaps and Sectors 106 and 108 contain one transit each.
+
+## Prior and independent public detections (added 2026-12-10)
+Our 2026-11-30 repository and 2026-12-02 ExoFOP upload were produced independently, but **earlier public reports of the same transit signal exist** and deserve explicit credit:
+
+- **Planet Hunters TESS (Zooniverse Talk, [Subject 125276922 / TIC 65344135](https://www.zooniverse.org/projects/nora-dot-eisner/planet-hunters-tess/talk/2112/4138090)):** `@safitoledo` flagged the Sector 106 dip on **2026-09-20** (and on the neighbour in [discussion 4138488](https://www.zooniverse.org/projects/nora-dot-eisner/planet-hunters-tess/talk/2112/4138488)), and `@paulearth` linked the S97 and S106 transits on **2026-10-01** with an estimated period of `P ≈ 36.86 d`.
+- **AAVSO forum & Observing Campaign #942:** **Maxwell Gergely** (`@mgergely`) reported the 6-transit signal (`P = 36.878 d`) on **2026-10-30** in [AAVSO forum topic #5483](https://forums.aavso.org/t/tic-65344135-a-possible-transit-candidate-dip-on-7-nov-2026/5483), and with **Dr. Dennis Conti** (ExoFOP SG1) launched [AAVSO Observing Campaign #942](https://apps.aavso.org/v2/campaigns/942) (active 2026-11-02 to 2026-12-17; [forum topic #5519](https://forums.aavso.org/t/observing-campaign-942-photometry-requested-for-long-period-candidate-exoplanet-tic-65344135/5519)), targeting the 2026-11-07 and 2026-12-14 (17:50 UTC) transits to separate the 5.9″ pair.
+- **Concurrent independent checks (S108, Dec 2026):** In [Subject 127393739 / TIC 65344134](https://www.zooniverse.org/projects/nora-dot-eisner/planet-hunters-tess/talk/2112/4190892), `@Maxthegreat123` flagged an independent analysis of the Sector 108 transit, and centroid checks by `@exopt` (`Tess-CentroidVetting`, 2026-12-03) and `@orionlee` (`TESSPositionalProbability`, 2026-12-04, `P = 36.8785 d`) likewise favoured TIC 65344135 over TIC 65344134.
 
 ## Ephemeris (6 transits, 2018–2026)
 | quantity | value |
