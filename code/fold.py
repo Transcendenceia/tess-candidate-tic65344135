@@ -22,7 +22,7 @@ out_png = sys.argv[6]
 
 
 def detrend_local(t, f, centers, dur_d):
-    """Fit a quadratic to out-of-transit data within +-0.75 d of each transit."""
+    """Detrend out-of-transit data within +-0.75 d of each transit (deg=1 two-sided, deg=0 one-sided)."""
     pieces = []
     for tc in centers:
         w = np.abs(t - tc) < 0.75
@@ -31,8 +31,14 @@ def detrend_local(t, f, centers, dur_d):
         oot = w & (np.abs(t - tc) > 0.75 * dur_d)
         if oot.sum() < 15:
             continue
-        c = np.polyfit(t[oot] - tc, f[oot], 2)
-        pieces.append((tc, t[w], f[w] / np.polyval(c, t[w] - tc)))
+        n_pre = int(np.sum(oot & (t < tc)))
+        n_post = int(np.sum(oot & (t > tc)))
+        if n_pre < 10 or n_post < 10:
+            base = float(np.median(f[oot]))
+            pieces.append((tc, t[w], f[w] / base))
+        else:
+            c = np.polyfit(t[oot] - tc, f[oot], 1)
+            pieces.append((tc, t[w], f[w] / np.polyval(c, t[w] - tc)))
     return pieces
 
 
@@ -102,12 +108,25 @@ cov = np.linalg.inv(A.T @ W @ A)
 T0, P = cov @ A.T @ W @ tcs
 eT0, eP = np.sqrt(np.diag(cov))
 o_c = (tcs - (T0 + n * P)) * 24 * 60
-print(f"Ephemeris: P = {P:.5f} ± {eP:.5f} d ; T0 = {T0:.4f} ± {eT0:.4f} BTJD ; O-C rms = {np.std(o_c):.1f} min")
+print(f"Ephemeris: P = {P:.6f} ± {eP:.6f} d ; T0 = {T0:.5f} ± {eT0:.5f} BTJD ; Cov(T0,P) = {cov[0, 1]:+.3e} ; O-C rms = {np.std(o_c):.1f} min")
 print("  O-C [min]:", np.round(o_c, 1))
+
+
+def fmt_depth_group(vals):
+    if len(vals) == 0:
+        return "none (n=0)"
+    if len(vals) == 1:
+        return f"{vals[0]*1e6:.0f} ppm (n=1, no scatter)"
+    return f"{np.mean(vals)*1e6:.0f}±{np.std(vals, ddof=1)*1e6/np.sqrt(len(vals)):.0f} ppm (n={len(vals)})"
+
+
 dep = np.array([r[3] for r in good])
-odd = dep[n % 2 == 1]; even = dep[n % 2 == 0]
-print(f"  odd depth {np.mean(odd)*1e6:.0f}±{np.std(odd)*1e6/np.sqrt(max(len(odd),1)):.0f} (n={len(odd)}), "
-      f"even {np.mean(even)*1e6:.0f}±{np.std(even)*1e6/np.sqrt(max(len(even),1)):.0f} (n={len(even)})")
+kinds = np.array([r[6] for r in good])
+print(f"  odd/even (all sectors): odd {fmt_depth_group(dep[n % 2 == 1])}, even {fmt_depth_group(dep[n % 2 == 0])}")
+spoc_m = (kinds == "PDCSAP")
+if np.any(spoc_m):
+    print(f"  odd/even (SPOC PDCSAP only): odd {fmt_depth_group(dep[spoc_m & (n % 2 == 1)])}, "
+          f"even {fmt_depth_group(dep[spoc_m & (n % 2 == 0)])}")
 
 # fold everything (locally detrended around transits + secondary at phase 0.5)
 allt, allf = [], []
@@ -126,7 +145,7 @@ idx = np.digitize(allt * 24, bins)
 bm = [np.median(allf[idx == i]) for i in range(1, len(bins))]
 ax[0].plot(bins[:-1] + 0.25, (np.array(bm) - 1) * 1e3, "o-", color="k", ms=3)
 ax[0].set_xlim(-18, 18); ax[0].set_xlabel("hours from mid-transit"); ax[0].set_ylabel("ppt")
-ax[0].set_title(f"TIC {tic}  P={P:.4f} d  ({len(good)} transits)", fontsize=9)
+ax[0].set_title(f"TIC {tic}  P={P:.6f} d  ({len(good)} transits)", fontsize=9)
 if sect:
     sect = np.concatenate(sect); secf = np.concatenate(secf)
     idx2 = np.digitize(sect * 24, bins)

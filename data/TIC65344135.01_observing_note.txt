@@ -3,12 +3,12 @@ Community planet candidate identified in public TESS data (not a TOI/CTOI; not y
 Author: Jhon Marlon Basayo Del Castillo (independent, Vila-real, Spain). Analysis: https://github.com/Transcendenceia/tess-candidate-tic65344135
 
 Target: TIC 65344135 (Gaia DR3 5070615819605297024), RA 39.30722, Dec -26.31462 (J2000).
-Co-moving companion TIC 65344134 at 5.9 arcsec. Difference imaging favours TIC 65344135 as the host at ~3 sigma.
+Co-moving companion TIC 65344134 at 5.86 arcsec. Difference imaging provisionally favours TIC 65344135 over TIC 65344134 (Delta chi2 = 4.3-5.9 omitting edge-of-gap S97/0; 5.1-6.6 across all 4 SPOC transits), but resolved ground-based photometry is still required.
 
 Ephemeris (6 transits, TESS S3, S30, S97 x2, S106, S108):
   P  = 36.878316 +/- 0.000102 d
   Tc = 2461315.49149 +/- 0.00248 BJD_TDB
-  Depth ~6000 +/- 600 ppm (crowding-corrected for TIC 65344135); T14 = 5.96 h; b = 0.68 +/- 0.13; Rp ~8.3 R_earth.
+  Depth ~5000-5600 ppm (PDCSAP, crowding-corrected for TIC 65344135); T14 ~5.6-5.7 h; conditional Rp ~7.3-7.6 R_earth for either host under Gaia FLAME stellar parameters (Gaia DR4 epoch RVS strongly disfavours a circular stellar companion, nominal 2-sigma m sin i < 35-38 M_Jup).
 
 Predicted transits (UTC geocentric, barycentric light-travel time applied):
   2026-12-14 17:52 UTC  (ingress 14:53, egress 20:51)  BJD_TDB 2461389.24812  +/-4 min

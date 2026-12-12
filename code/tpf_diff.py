@@ -89,7 +89,6 @@ for p in tpfs:
             fakes.append(np.median(fl[fo], axis=0) - np.median(fl[fi], axis=0))
         fakes = np.array(fakes)
         noise = np.maximum(np.std(fakes, axis=0), 1e-3)
-        fake_tot = []
         # PRF width from out-of-transit image
         p0 = [0.8, np.percentile(img_oot, 10)] + [img_oot.max()] * len(pos)
         r_oot = least_squares(lambda x: ((model(x, xx, yy, pos) - img_oot) / np.sqrt(np.abs(img_oot) + 10)).ravel(),
@@ -103,7 +102,7 @@ for p in tpfs:
                 return ((model([sig, x[0]] + amps, xx, yy, pos) - diff) / noise).ravel()
             r1 = least_squares(res1, [0.0, diff.max()])
             chi[lab] = (np.sum(r1.fun ** 2), r1.x[1])
-        # flux-weighted centroid of difference image vs star positions (within 2 px of target)
+        # flux-weighted centroid of difference image vs star positions (within 2.5 px of target)
         cx, cy = np.mean([pp[0] for pp in pos]), np.mean([pp[1] for pp in pos])
         m = ((xx - cx) ** 2 + (yy - cy) ** 2 < 2.5 ** 2) & (diff > 0)
         dcx = np.sum(diff[m] * xx[m]) / np.sum(diff[m]); dcy = np.sum(diff[m] * yy[m]) / np.sum(diff[m])
@@ -116,38 +115,129 @@ for p in tpfs:
               f"   Δchi2({labs[0]}-{labs[1]})={chi[labs[0]][0]-chi[labs[1]][0]:+.1f}")
 
 labs = [s[2] for s in stars]
-# stacked joint fit across transits: each star amplitude free, shared across transits (per-transit scaling 1)
-def stacked_res(x, which):
-    out_r = []
-    for r in results:
-        amps = [0.0] * len(r["pos"])
-        if which is None:
-            amps = list(x[1:1 + len(r["pos"])])
-        else:
-            amps[which] = x[1]
-        m = model([r["sig"], x[0]] + amps, r["xx"], r["yy"], r["pos"])
-        out_r.append(((m - r["diff"]) / r["noise"]).ravel())
-    return np.concatenate(out_r)
-st = {}
-for k, l in enumerate(labs):
-    rr = least_squares(lambda x: stacked_res(x, k), [0.0, 100.0])
-    st[l] = (np.sum(rr.fun ** 2), rr.x[1])
-rj = least_squares(lambda x: stacked_res(x, None), [0.0] + [50.0] * len(labs))
-nullchi = np.sum(stacked_res([0.0, 0.0], 0) ** 2)
-npix = sum(r["diff"].size for r in results)
-print(f"STACKED ({len(results)} transits, {npix} pix): null chi2={nullchi:.1f}; " +
-      "; ".join(f"only {l}: chi2={st[l][0]:.1f} amp={st[l][1]:.1f}" for l in labs) +
-      f"; joint amps={np.round(rj.x[1:],1)} chi2={np.sum(rj.fun**2):.1f}")
-print(f"  Δchi2 ({labs[0]} only - {labs[1]} only) = {st[labs[0]][0]-st[labs[1]][0]:+.1f}  (negative favours {labs[0]}; |Δ|>9 ≈ 3σ)")
-tot = {l: sum(r["chi"][l][0] for r in results) for l in labs}
-print("TOTAL chi2:", {l: round(v, 1) for l, v in tot.items()}, " Δchi2 =", round(tot[labs[0]] - tot[labs[1]], 1),
-      "(negative favours", labs[0], ")")
-# centroid offsets in arcsec relative to each star (21 arcsec/px)
-for k, l in enumerate(labs):
-    offs = np.array([np.hypot(r["centroid"][0] - r["pos"][k][0], r["centroid"][1] - r["pos"][k][1]) for r in results]) * 21
-    print(f"  diff-centroid offset from {l}: mean {offs.mean():.1f}\" (per transit {np.round(offs,1)})")
+ra0, dec0 = stars[0][0], stars[0][1]
+cosd = np.cos(np.radians(dec0))
+
+
+def sky2pix(r, dra_as, ddec_as):
+    return r["wcs"].all_world2pix([[ra0 + dra_as / 3600.0 / cosd, dec0 + ddec_as / 3600.0]], 0)[0]
+
+
+def fit_subset(sub, title, verbose=True):
+    """Joint fixed-position and free-position fits with independent per-transit background and amplitude."""
+    n_tr = len(sub)
+    n_st = len(labs)
+
+    def stacked_res(x, which):
+        out_r = []
+        for idx, r in enumerate(sub):
+            if which is None:
+                step = 1 + n_st
+                bkg = x[idx * step]
+                amps = list(x[idx * step + 1:(idx + 1) * step])
+            else:
+                bkg = x[2 * idx]
+                amps = [0.0] * n_st
+                amps[which] = x[2 * idx + 1]
+            m = model([r["sig"], bkg] + amps, r["xx"], r["yy"], r["pos"])
+            out_r.append(((m - r["diff"]) / r["noise"]).ravel())
+        return np.concatenate(out_r)
+
+    st = {}
+    for k, l in enumerate(labs):
+        x0 = []
+        for r in sub:
+            x0.extend([0.0, max(float(r["diff"].max()), 1.0)])
+        rr = least_squares(lambda x, k=k: stacked_res(x, k), x0)
+        st[l] = (float(np.sum(rr.fun ** 2)), rr.x[1::2])
+
+    x0_j = []
+    for r in sub:
+        x0_j.extend([0.0] + [max(float(r["diff"].max()) / n_st, 1.0)] * n_st)
+    rj = least_squares(lambda x: stacked_res(x, None), x0_j)
+    # Null model: independent background per transit, zero source amplitude
+    rnull = least_squares(
+        lambda b: np.concatenate([((b[i] - r["diff"]) / r["noise"]).ravel() for i, r in enumerate(sub)]),
+        np.zeros(n_tr),
+    )
+    nullchi = float(np.sum(rnull.fun ** 2))
+    npix = sum(r["diff"].size for r in sub)
+    dchi = st[labs[0]][0] - st[labs[1]][0]
+
+    # Free-position single-source fit: shared (dRA*cosd, dDec), independent (bkg_i, amp_i) per transit
+    def free_res(x):
+        dra_as, ddec_as = x[0], x[1]
+        out_r = []
+        for idx, r in enumerate(sub):
+            bkg, amp = x[2 + 2 * idx], x[2 + 2 * idx + 1]
+            px, py = sky2pix(r, dra_as, ddec_as)
+            m = bkg + amp * np.exp(-((r["xx"] - px) ** 2 + (r["yy"] - py) ** 2) / (2.0 * r["sig"] ** 2))
+            out_r.append(((m - r["diff"]) / r["noise"]).ravel())
+        return np.concatenate(out_r)
+
+    best = None
+    amps0 = [max(float(r["diff"].max()), 1.0) for r in sub]
+    scale = [5.0, 5.0] + [1.0, 10.0] * n_tr
+    for g in [(0.0, 0.0), (5.0, -3.0), (10.0, 10.0), (-10.0, 10.0), (10.0, -10.0), (-10.0, -10.0)]:
+        x0_f = [g[0], g[1]]
+        for a0 in amps0:
+            x0_f.extend([0.0, a0])
+        rf = least_squares(free_res, x0_f, x_scale=scale)
+        if best is None or rf.cost < best.cost:
+            best = rf
+    rf = best
+    J = rf.jac
+    dof_f = max(len(rf.fun) - len(rf.x), 1)
+    chi2_f = float(np.sum(rf.fun ** 2))
+    covm = np.linalg.inv(J.T @ J) * (chi2_f / dof_f)
+    cov_pos = covm[:2, :2]
+    inv_cov_pos = np.linalg.inv(cov_pos)
+    ex, ey = float(np.sqrt(cov_pos[0, 0])), float(np.sqrt(cov_pos[1, 1]))
+    corr_xy = float(cov_pos[0, 1] / (ex * ey))
+    dra, ddec = float(rf.x[0]), float(rf.x[1])
+
+    star_stats = []
+    for ra, dec, l in stars:
+        sx = (ra - ra0) * 3600.0 * cosd
+        sy = (dec - dec0) * 3600.0
+        dx = np.array([dra - sx, ddec - sy])
+        dist_as = float(np.hypot(dx[0], dx[1]))
+        d_maha = float(np.sqrt(dx @ inv_cov_pos @ dx))
+        p_2d = float(np.exp(-0.5 * d_maha ** 2))
+        star_stats.append((l, dist_as, d_maha, p_2d))
+
+    if verbose:
+        print(f"{title} ({n_tr} transits, {npix} pix, independent per-transit bkg & amp): "
+              f"null chi2={nullchi:.1f}; "
+              + "; ".join(f"only {l}: chi2={st[l][0]:.1f}" for l in labs)
+              + f"; joint chi2={np.sum(rj.fun**2):.1f}")
+        print(f"  Δchi2 ({labs[0]} only - {labs[1]} only) = {dchi:+.2f}  (negative favours {labs[0]})")
+        print(f"  FREE-POSITION rel. to {labs[0]}: dRA*cosδ={dra:+.2f}±{ex:.2f}\", "
+              f"dDec={ddec:+.2f}±{ey:.2f}\" (corr={corr_xy:+.2f}); chi2={chi2_f:.1f}")
+        for l, dist_as, d_maha, p_2d in star_stats:
+            print(f"    distance to {l}: {dist_as:.2f}\" (2D Mahalanobis={d_maha:.2f}, nominal 2D p={p_2d:.3g})")
+    return dchi, dra, ddec, ex, ey, star_stats
+
 
 if results:
+    fit_subset(results, "STACKED", verbose=True)
+    tot = {l: float(sum(r["chi"][l][0] for r in results)) for l in labs}
+    print("SUM OF PER-TRANSIT chi2:", {l: round(v, 2) for l, v in tot.items()},
+          " Δchi2 =", round(tot[labs[0]] - tot[labs[1]], 2), f"(negative favours {labs[0]})")
+    # centroid offsets in arcsec relative to each star (21 arcsec/px nominal)
+    for k, l in enumerate(labs):
+        offs = np.array([np.hypot(r["centroid"][0] - r["pos"][k][0], r["centroid"][1] - r["pos"][k][1]) for r in results]) * 21.0
+        print(f"  diff-centroid offset from {l}: mean {offs.mean():.1f}\" (per transit {np.round(offs, 1)})")
+
+    if len(results) > 1:
+        print("LEAVE-ONE-OUT DIAGNOSTICS (independent per-transit bkg & amp):")
+        for drop_i, r_drop in enumerate(results):
+            sub = [r for j, r in enumerate(results) if j != drop_i]
+            dchi, dra, ddec, ex, ey, sstats = fit_subset(sub, f"drop S{r_drop['sector']} n={r_drop['n']}", verbose=False)
+            dist_txt = ", ".join(f"{l}={d:.2f}\" (Maha={m:.2f})" for l, d, m, _ in sstats)
+            print(f"  omit S{r_drop['sector']:3d} n={r_drop['n']:3d}: Δchi2({labs[0]}-{labs[1]})={dchi:+.2f}; "
+                  f"free ({dra:+.2f}±{ex:.2f}\", {ddec:+.2f}±{ey:.2f}\"); {dist_txt}")
+
     r = max(results, key=lambda r: r["snr"])
     fig, ax = plt.subplots(1, 2, figsize=(9, 4))
     for a, img, ttl in ((ax[0], r["oot"], "out-of-transit"), (ax[1], r["diff"], f"difference S{r['sector']} n={r['n']}")):
@@ -156,29 +246,3 @@ if results:
             a.plot(px, py, "x", color=c, ms=9, mew=2); a.text(px + 0.3, py + 0.3, lab, color=c, fontsize=8)
         a.plot(*r["centroid"], "+", color="orange", ms=12, mew=2)
     fig.tight_layout(); fig.savefig(out / f"diffimg_{tic}.png", dpi=80)
-
-# free-position single-source fit on all transits jointly, parametrised on the sky
-ra0, dec0 = stars[0][0], stars[0][1]
-cosd = np.cos(np.radians(dec0))
-def sky2pix(r, dra_as, ddec_as):
-    return r["wcs"].all_world2pix([[ra0 + dra_as / 3600 / cosd, dec0 + ddec_as / 3600]], 0)[0]
-def free_res(x):
-    out_r = []
-    for r in results:
-        px, py = sky2pix(r, x[1], x[2])
-        m = x[0] + x[3] * np.exp(-((r["xx"] - px) ** 2 + (r["yy"] - py) ** 2) / (2 * r["sig"] ** 2))
-        out_r.append(((m - r["diff"]) / r["noise"]).ravel())
-    return np.concatenate(out_r)
-best = None
-for g in [(0, 0), (10, 10), (-10, 10), (10, -10), (-10, -10)]:
-    rf = least_squares(free_res, [0.0, g[0], g[1], 2.0], x_scale=[1, 5, 5, 1])
-    if best is None or rf.cost < best.cost:
-        best = rf
-rf = best
-J = rf.jac; covm = np.linalg.inv(J.T @ J) * (np.sum(rf.fun ** 2) / (len(rf.fun) - 4))
-ex, ey = np.sqrt(covm[1, 1]), np.sqrt(covm[2, 2])
-dra, ddec = rf.x[1], rf.x[2]
-print(f"FREE-POSITION source rel. to {labs[0]}: dRA*cosδ={dra:+.1f}±{ex:.1f}\", dDec={ddec:+.1f}±{ey:.1f}\"; chi2={np.sum(rf.fun**2):.1f}")
-for ra, dec, l in stars:
-    sx = (ra - ra0) * 3600 * cosd; sy = (dec - dec0) * 3600
-    print(f"  distance to {l}: {np.hypot(dra - sx, ddec - sy):.1f}\" ({np.hypot((dra - sx) / ex, (ddec - sy) / ey):.1f} sigma)")

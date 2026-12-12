@@ -47,7 +47,7 @@ v_tan = 4.74047 * dpm / 1000 * dist_pc
 sep_au = 5.86 * dist_pc
 v_orb = 29.78 * np.sqrt((0.95 + 0.92) / sep_au)
 print(f"Relative proper motion {dpm:.3f} mas/yr -> {v_tan:.2f} km/s tangential at {dist_pc:.0f} pc; "
-      f"Keplerian v for {sep_au:.0f} au ≈ {v_orb:.2f} km/s (bound if comparable or smaller)")
+      f"Keplerian v for {sep_au:.0f} au ≈ {v_orb:.2f} km/s (compatible with a bound pair if comparable or smaller)")
 
 print("\n=== 2. Rotation periods (Lomb-Scargle on SPOC SAP, transits masked) ===")
 for lab, (_, _, _, tic) in STARS.items():
@@ -103,14 +103,17 @@ for lab, (_, _, _, tic) in STARS.items():
     rms = 1.4826 * np.median(np.abs(ff - np.median(ff)))
     print(f"  {lab}: 10-min rms = {rms*1e6:.0f} ppm over {np.ptp(tt):.0f} d baseline ({len(tt)} bins)")
 
-print("\n=== 4. Next transits: visibility from Vila-real and La Silla ===")
+print("\n=== 4. Next transits: visibility from Vila-real and La Silla (geocentric UTC) ===")
 target = SkyCoord(39.30722, -26.31462, unit="deg")
+geo = EarthLocation.from_geocentric(0 * u.m, 0 * u.m, 0 * u.m)
 sites = {"Vila-real": EarthLocation(lat=39.94 * u.deg, lon=-0.10 * u.deg, height=50 * u.m),
          "La Silla": EarthLocation(lat=-29.257 * u.deg, lon=-70.738 * u.deg, height=2400 * u.m)}
 for k in range(2, 6):
-    tc = Time(T0 + (k - 0) * P + 2457000 - 0 * P, format="jd", scale="tdb") if False else Time(T0 + k * P + 2457000 - 2 * P, format="jd", scale="tdb")
+    tc_bjd = Time(T0 + k * P + 2457000.0, format="jd", scale="tdb", location=geo)
+    ltt = tc_bjd.light_travel_time(target, kind="barycentric")
+    tc = Time(tc_bjd - ltt, scale="tdb")
     times = tc + np.linspace(-DUR / 2, DUR / 2, 7) * u.day
-    line = f"  {tc.utc.iso[:16]} UTC:"
+    line = f"  n=+{k} {tc.utc.iso[:16]} UTC (BJD_TDB {tc_bjd.jd:.5f}):"
     for s, loc in sites.items():
         fr = AltAz(obstime=times, location=loc)
         alt = target.transform_to(fr).alt.deg
